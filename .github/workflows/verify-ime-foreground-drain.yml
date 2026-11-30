@@ -1,0 +1,25 @@
+name: Verify gpui_windows IME foreground drain
+on:
+  push:
+    branches: [verify/windows-ime-foreground-drain]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare Rust
+        run: rustup toolchain install 1.100.0 --profile minimal --component clippy,rustfmt
+      - name: Format
+        run: cargo +1.100.0 fmt -p gpui_windows --check
+      - name: Test gpui_windows
+        run: cargo +1.100.0 test --locked -p gpui_windows --lib
+      - name: Clippy gpui_windows
+        run: cargo +1.100.0 clippy --locked -p gpui_windows --tests -- -D warnings
